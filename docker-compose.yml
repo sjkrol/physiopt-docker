@@ -1,0 +1,35 @@
+services:
+  physiopt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # RTX 5090 = sm_120 (Blackwell). PyTorch 2.7.0 is the first release
+        # with full sm_120 support (wheel + extension builder).
+        TORCH_CUDA_ARCH_LIST: "12.0"
+    image: physiopt:latest
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      # Uncomment for GUI / Polyscope viewer:
+      # - DISPLAY=${DISPLAY}
+    volumes:
+      # HuggingFace model cache — persists downloaded TRELLIS weights (~5-10 GB)
+      # across container runs so they are not re-downloaded every time.
+      # Set HF_HOME on your host to override, e.g.:
+      #   export HF_HOME=/mnt/storage/huggingface
+      - ${HF_HOME:-$HOME/.cache/huggingface}:/root/.cache/huggingface
+      # DeepSDF / other local model weights — keep on host, mount read-only.
+      # Set PHYSIOPT_MODELS on your host, e.g.:
+      #   export PHYSIOPT_MODELS=/mnt/storage/physiopt_models
+      - ${PHYSIOPT_MODELS:-./models}:/workspace/models:ro
+      # Output directory — writable bind mount so generated files land on host.
+      - ${PHYSIOPT_OUT:-./out}:/workspace/out
+      # Uncomment for GUI / Polyscope viewer:
+      # - /tmp/.X11-unix:/tmp/.X11-unix
+    # Override with your desired script, e.g.:
+    #   docker compose run physiopt python scripts/sample.py --text "a chair" --out_folder /workspace/out
+    command: bash
+    stdin_open: true
+    tty: true

@@ -1,0 +1,16 @@
+.git
+.gitmodules
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+out/
+data/
+models/
+*.pt
+*.ply
+*.obj
+*.onnx
+*.mp4
+.venv
+.conda
